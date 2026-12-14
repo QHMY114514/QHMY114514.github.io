@@ -177,6 +177,19 @@
     padding: 10px 18px 8px;
   }
 
+  .header-left {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-button {
+    flex: 0 0 auto;
+    text-decoration: none;
+  }
+
   .brand {
     display: flex;
     min-width: 0;
@@ -503,6 +516,18 @@
     white-space: nowrap;
   }
 
+  .input-base {
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin-top: -3px;
+    color: var(--muted);
+    font-size: calc(10px * var(--font-scale));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
   .number-input {
     width: 100%;
     height: 27px;
@@ -802,6 +827,20 @@
     font-size: calc(12px * var(--font-scale));
   }
 
+  .result-value.has-base {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .result-base {
+    font-size: calc(9.5px * var(--font-scale));
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
   .tone-red { color: var(--red) !important; }
   .tone-green { color: var(--green) !important; }
   .tone-gold { color: var(--gold) !important; }
@@ -1060,7 +1099,9 @@
     font-weight: 500;
   }
 
-  .mob-rarity-control {
+  .mob-rarity-control,
+  .mob-sort-control,
+  .mob-special-control {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -1068,7 +1109,9 @@
     font-size: calc(9px * var(--font-scale));
   }
 
-  .mob-rarity-select {
+  .mob-rarity-select,
+  .mob-sort-select,
+  .mob-special-select {
     height: 30px;
     padding: 2px 26px 2px 9px;
     border: 1px solid var(--border);
@@ -1082,7 +1125,9 @@
     cursor: pointer;
   }
 
-  .mob-rarity-select:focus {
+  .mob-rarity-select:focus,
+  .mob-sort-select:focus,
+  .mob-special-select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
@@ -1190,25 +1235,44 @@
   }
 
   .mob-stats {
-    display: flex;
+    display: grid;
     min-width: 0;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 3px 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 8px;
     font-size: calc(9px * var(--font-scale));
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
   .mob-stat {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
     color: var(--muted);
-    overflow-wrap: anywhere;
-    white-space: normal;
   }
 
-  .mob-stat b {
+  .mob-stat-label {
+    color: var(--muted);
+    font-size: calc(8px * var(--font-scale));
+    line-height: 1.15;
+  }
+
+  .mob-stat-value {
+    font-size: calc(10px * var(--font-scale));
     font-variant-numeric: tabular-nums;
     font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .mob-stat-base {
+    color: var(--muted);
+    font-size: calc(9.5px * var(--font-scale));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    opacity: 0.85;
+    white-space: nowrap;
   }
 
   .mob-damage b { color: #1FDBDE; }
@@ -2094,6 +2158,10 @@
   }
 
   @media (max-width: 900px) {
+    .back-button .back-label {
+      display: none;
+    }
+
     .deck-creature {
       max-width: none;
       flex: 1 1 100%;
@@ -2119,7 +2187,8 @@
       padding: 8px 12px 7px;
     }
 
-    .header-actions .button-label {
+    .header-actions .button-label,
+    .back-button .back-label {
       display: none;
     }
 
@@ -2284,7 +2353,8 @@
     }
 
     .mob-stats {
-      gap: 2px 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 6px;
       font-size: calc(8.5px * var(--font-scale));
     }
   }
@@ -2406,9 +2476,17 @@
 <body>
 <div class="app">
   <header class="site-header">
-    <div class="brand">
-      <img class="brand-icon" src="./image/gift.png" alt="Combo Calculator icon" onerror="this.style.visibility='hidden'">
-      <h1>Combo Calculator <small class="title-cn">连击计算器</small></h1>
+    <div class="header-left">
+      <a class="icon-button back-button" href="https://qhlg.flime.top/docs/html/combocal" target="_top" rel="noopener" aria-label="Back to website" title="Back to website">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6"></path>
+        </svg>
+        <span class="back-label">Back to website</span>
+      </a>
+      <div class="brand">
+        <img class="brand-icon" src="./image/gift.png" alt="Combo Calculator icon" onerror="this.style.visibility='hidden'">
+        <h1>Combo Calculator <small class="title-cn">连击计算器</small></h1>
+      </div>
     </div>
     <div class="header-actions">
       <button class="icon-button" id="clearAllButton" type="button" aria-label="Reset calculator, including custom petal values" title="Reset calculator, including custom petal values / 重置计算器（含自定义花瓣）">
@@ -2464,18 +2542,22 @@
           <label class="input-row" for="inputDamage">
             <span class="input-label"><b>Damage</b><small>每刻</small></span>
             <input class="number-input" id="inputDamage" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="Damage per tick">
+            <small class="input-base" id="inputBaseDamage" title="Base damage / 基础伤害">Base —</small>
           </label>
           <label class="input-row" for="inputLightning">
             <span class="input-label" title="Lightning ignores armor and damage reduction / 闪电伤害不受护甲和减伤影响"><b>Lightning</b><small>每刻</small></span>
             <input class="number-input" id="inputLightning" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="Lightning damage per tick, ignoring armor and damage reduction">
+            <small class="input-base" id="inputBaseLightning" title="Base damage / 基础伤害">Base —</small>
           </label>
           <label class="input-row" for="inputPoison">
             <span class="input-label"><b>Poison</b><small>每秒</small></span>
             <input class="number-input" id="inputPoison" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="Poison damage per second">
+            <small class="input-base" id="inputBasePoison" title="Base damage / 基础伤害">Base —</small>
           </label>
           <label class="input-row" for="inputFire">
             <span class="input-label"><b>Fire</b><small>每秒</small></span>
             <input class="number-input" id="inputFire" type="number" min="0" step="any" inputmode="decimal" value="0" aria-label="Fire damage per second">
+            <small class="input-base" id="inputBaseFire" title="Base damage / 基础伤害">Base —</small>
           </label>
         </div>
         <label class="stack-toggle" for="stackToggle" title="Special Stack: fire 3s, poison 5s; lightning does not stack / 特殊叠层：火 3 秒、毒 5 秒；闪电不叠加">
@@ -2621,6 +2703,25 @@
           <div class="mob-toolbar-row">
             <div class="mob-toolbar-title">Mob List <small class="inline-cn">生物列表</small></div>
             <div class="mob-toolbar-actions">
+              <label class="mob-sort-control" for="mobSortSelect">Sort <small class="inline-cn">排序</small>
+                <select class="mob-sort-select" id="mobSortSelect" title="Arrows indicate ascending/descending order">
+                  <option value="name">Name A-Z</option>
+                  <option value="damage-asc">Damage ↑</option>
+                  <option value="damage-desc">Damage ↓</option>
+                  <option value="special-asc">Special ↑</option>
+                  <option value="special-desc">Special ↓</option>
+                </select>
+              </label>
+              <label class="mob-special-control" for="mobSpecialSelect">Special <small class="inline-cn">特殊</small>
+                <select class="mob-special-select" id="mobSpecialSelect" title="Filter mobs by special damage">
+                  <option value="all">All</option>
+                  <option value="any">Any</option>
+                  <option value="none">None</option>
+                  <option value="fire">Fire</option>
+                  <option value="poison">Poison</option>
+                  <option value="lightning">Lightning</option>
+                </select>
+              </label>
               <label class="mob-rarity-control" for="mobRaritySelect">Rarity <small class="inline-cn">稀有度</small>
                 <select class="mob-rarity-select" id="mobRaritySelect">
                   <option value="Super">Super</option>
@@ -2763,6 +2864,8 @@
     mobRarity: DEFAULT_MOB_RARITY,
     selectedMob: null,
     mobSearch: '',
+    mobSort: 'name',
+    mobSpecialFilter: 'all',
     mobStack: false,
     activeTab: 'petals',
     deckCollapsed: false,
@@ -3227,6 +3330,10 @@
               stack: mob.stack === true
             };
           })
+          .filter(function (mob) {
+            /* Exclude NPC-style entries with no damage of any kind. */
+            return mob.damage > 0 || mob.fire > 0 || mob.poison > 0 || mob.lightning > 0;
+          })
           .sort(function (a, b) {
             return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
           });
@@ -3263,6 +3370,31 @@
     syncTopInputValues();
   }
 
+  function sortMobsForDisplay(mobs) {
+    var sorted = mobs.slice();
+    sorted.sort(function (a, b) {
+      if (state.mobSort === 'damage-asc' || state.mobSort === 'damage-desc') {
+        var damageDifference = state.mobSort === 'damage-asc'
+          ? a.damage - b.damage
+          : b.damage - a.damage;
+        if (damageDifference !== 0) {
+          return damageDifference;
+        }
+      } else if (state.mobSort === 'special-asc' || state.mobSort === 'special-desc') {
+        var aSpecial = a.fire + a.poison + a.lightning;
+        var bSpecial = b.fire + b.poison + b.lightning;
+        var specialDifference = state.mobSort === 'special-asc'
+          ? aSpecial - bSpecial
+          : bSpecial - aSpecial;
+        if (specialDifference !== 0) {
+          return specialDifference;
+        }
+      }
+      return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+    });
+    return sorted;
+  }
+
   function renderMobGrid() {
     if (!ui.mobGrid) {
       return;
@@ -3271,6 +3403,14 @@
     if (ui.mobRaritySelect) {
       ui.mobRaritySelect.value = state.mobRarity;
       ui.mobRaritySelect.disabled = Boolean(state.mobsError) || state.mobs.length === 0;
+    }
+    if (ui.mobSortSelect) {
+      ui.mobSortSelect.value = state.mobSort;
+      ui.mobSortSelect.disabled = Boolean(state.mobsError) || state.mobs.length === 0;
+    }
+    if (ui.mobSpecialSelect) {
+      ui.mobSpecialSelect.value = state.mobSpecialFilter;
+      ui.mobSpecialSelect.disabled = Boolean(state.mobsError) || state.mobs.length === 0;
     }
 
     ui.mobGrid.innerHTML = '';
@@ -3287,11 +3427,29 @@
     }
 
     var query = state.mobSearch.trim().toLowerCase();
-    var visibleMobs = query
-      ? state.mobs.filter(function (mob) {
-          return mob.name.toLowerCase().includes(query);
-        })
-      : state.mobs;
+    var specialFilter = state.mobSpecialFilter;
+    var visibleMobs = state.mobs.filter(function (mob) {
+      if (query && !mob.name.toLowerCase().includes(query)) {
+        return false;
+      }
+      if (specialFilter === 'any') {
+        return mob.fire > 0 || mob.poison > 0 || mob.lightning > 0;
+      }
+      if (specialFilter === 'none') {
+        return mob.fire === 0 && mob.poison === 0 && mob.lightning === 0;
+      }
+      if (specialFilter === 'fire') {
+        return mob.fire > 0;
+      }
+      if (specialFilter === 'poison') {
+        return mob.poison > 0;
+      }
+      if (specialFilter === 'lightning') {
+        return mob.lightning > 0;
+      }
+      return true;
+    });
+    visibleMobs = sortMobsForDisplay(visibleMobs);
 
     if (visibleMobs.length === 0) {
       var emptyBox = makeElement('div', 'mobs-message is-empty');
@@ -3321,20 +3479,38 @@
 
       var stats = makeElement('span', 'mob-stats');
       [
-        ['Damage', mob.damage * multiplier, 'mob-damage'],
-        ['Lightning', mob.lightning * multiplier, 'mob-lightning'],
-        ['Fire', mob.fire * multiplier, 'mob-fire'],
-        ['Poison', mob.poison * multiplier, 'mob-poison']
+        ['Damage', mob.damage * multiplier, 'mob-damage', mob.damage],
+        ['Lightning', mob.lightning * multiplier, 'mob-lightning', mob.lightning],
+        ['Fire', mob.fire * multiplier, 'mob-fire', mob.fire],
+        ['Poison', mob.poison * multiplier, 'mob-poison', mob.poison]
       ].forEach(function (item) {
         var stat = makeElement('span', 'mob-stat ' + item[2]);
-        stat.appendChild(document.createTextNode(item[0] + ' '));
-        stat.appendChild(makeElement('b', null, formatNumber(item[1])));
+        stat.appendChild(makeElement('span', 'mob-stat-label', item[0]));
+        stat.appendChild(makeElement('b', 'mob-stat-value', formatNumber(item[1])));
+        stat.appendChild(makeElement('small', 'mob-stat-base', 'Base ' + formatNumber(item[3])));
         stats.appendChild(stat);
       });
       card.appendChild(stats);
       ui.mobGrid.appendChild(card);
     });
     updateMobSelectionControls();
+  }
+
+  function renderMobBaseValues() {
+    var mob = findMobByName(state.selectedMob);
+    [
+      ['damage', ui.inputBaseDamage],
+      ['lightning', ui.inputBaseLightning],
+      ['poison', ui.inputBasePoison],
+      ['fire', ui.inputBaseFire]
+    ].forEach(function (pair) {
+      if (!pair[1]) {
+        return;
+      }
+      pair[1].textContent = mob
+        ? 'Base ' + formatNumber(mob[pair[0]])
+        : 'Base —';
+    });
   }
 
   function updateMobSelectionControls() {
@@ -3347,6 +3523,7 @@
     if (ui.clearMobSelection) {
       ui.clearMobSelection.disabled = !state.selectedMob;
     }
+    renderMobBaseValues();
     if (!ui.mobGrid) {
       return;
     }
@@ -3363,6 +3540,7 @@
     }
     state.selectedMob = null;
     updateMobSelection();
+    render();
   }
 
   function selectMob(name) {
@@ -4039,8 +4217,31 @@
 
   function setResult(element, text, tone, wide) {
     element.textContent = text;
+    element.classList.remove('has-base');
     setTone(element, tone);
     element.classList.toggle('is-wide', Boolean(wide));
+  }
+
+  function targetMobRarityInfo() {
+    var rarityName = state.selectedMob ? normalizeMobRarity(state.mobRarity) : 'Omega';
+    var rarityInfo = normalizeRarity(rarityName);
+    return {
+      name: rarityName,
+      key: rarityInfo.key,
+      color: rarityInfo.color,
+      multiplier: MOB_RARITY_MULTIPLIER[rarityName]
+    };
+  }
+
+  function setResultWithBase(element, value, baseValue, rarityInfo) {
+    setResult(element, formatNumber(value), 'accent');
+    element.classList.add('has-base');
+    var baseSpan = makeElement('span', 'result-base', ' (Base ' + formatNumber(baseValue) + ')');
+    baseSpan.style.color = rarityInfo.color;
+    baseSpan.dataset.rarity = rarityInfo.key;
+    baseSpan.title = 'Base body damage at ' + rarityInfo.name + ' rarity / 按' +
+      rarityInfo.name + '稀有度的基础体伤';
+    element.appendChild(baseSpan);
   }
 
   function hpFormulaText(result) {
@@ -4188,8 +4389,19 @@
       var breakData = breakTimeText(result);
       setResult(ui.resBreak, breakData.text, breakData.tone, true);
       setResult(ui.resPressure, pressureText(result.pressure), 'gold');
-      setResult(ui.resMaxDamage, formatNumber(result.maxDamage), 'accent');
-      setResult(ui.resMaxBodyDamage, formatNumber(result.maxBodyDamage), 'accent');
+      var targetRarity = targetMobRarityInfo();
+      setResultWithBase(
+        ui.resMaxDamage,
+        result.maxDamage,
+        result.maxDamage / targetRarity.multiplier,
+        targetRarity
+      );
+      setResultWithBase(
+        ui.resMaxBodyDamage,
+        result.maxBodyDamage,
+        result.maxBodyDamage / targetRarity.multiplier,
+        targetRarity
+      );
       ui.resultsMask.hidden = true;
     }
 
@@ -4750,6 +4962,7 @@
     ui.inputLightning.value = String(state.inputs.lightning);
     ui.inputPoison.value = String(state.inputs.poison);
     ui.inputFire.value = String(state.inputs.fire);
+    renderMobBaseValues();
   }
 
   function performDamageAction(action) {
@@ -5063,6 +5276,18 @@
     ui.mobRaritySelect.addEventListener('change', function () {
       changeMobRarity(ui.mobRaritySelect.value);
     });
+    ui.mobSortSelect.addEventListener('change', function () {
+      state.mobSort = ['damage-asc', 'damage-desc', 'special-asc', 'special-desc'].indexOf(ui.mobSortSelect.value) !== -1
+        ? ui.mobSortSelect.value
+        : 'name';
+      renderMobGrid();
+    });
+    ui.mobSpecialSelect.addEventListener('change', function () {
+      state.mobSpecialFilter = ['any', 'none', 'fire', 'poison', 'lightning'].indexOf(ui.mobSpecialSelect.value) !== -1
+        ? ui.mobSpecialSelect.value
+        : 'all';
+      renderMobGrid();
+    });
     ui.mobSearch.addEventListener('input', function () {
       state.mobSearch = ui.mobSearch.value;
       renderMobGrid();
@@ -5244,6 +5469,8 @@
     ui.petalsPanel = byId('petalsPanel');
     ui.mobsPanel = byId('mobsPanel');
     ui.mobRaritySelect = byId('mobRaritySelect');
+    ui.mobSortSelect = byId('mobSortSelect');
+    ui.mobSpecialSelect = byId('mobSpecialSelect');
     ui.mobSearch = byId('mobSearch');
     ui.clearMobSelection = byId('clearMobSelection');
     ui.mobGrid = byId('mobGrid');
@@ -5258,6 +5485,10 @@
     ui.inputLightning = byId('inputLightning');
     ui.inputPoison = byId('inputPoison');
     ui.inputFire = byId('inputFire');
+    ui.inputBaseDamage = byId('inputBaseDamage');
+    ui.inputBaseLightning = byId('inputBaseLightning');
+    ui.inputBasePoison = byId('inputBasePoison');
+    ui.inputBaseFire = byId('inputBaseFire');
     ui.statHp = byId('statHp');
     ui.statArmor = byId('statArmor');
     ui.statHeal = byId('statHeal');
