@@ -43,6 +43,9 @@
         var savedScale = Number(parsedSettings.fontScale);
         if (Number.isFinite(savedScale) && savedScale >= 75 && savedScale <= 150) {
           var normalizedScale = Math.round(savedScale / 5) * 5;
+          if (Number(parsedSettings.fontScaleVersion) !== 2 && normalizedScale === 100) {
+            normalizedScale = 120;
+          }
           document.documentElement.style.setProperty('--font-scale', String(normalizedScale / 100));
         }
       }
@@ -90,7 +93,7 @@
     --font-latin: "DIN Next LT Pro";
     --font-cjk: "Sarasa Mono SC";
     --font-stack: var(--font-latin), var(--font-cjk), "微软雅黑", "Microsoft YaHei", system-ui, sans-serif;
-    --font-scale: 1;
+    --font-scale: 1.2;
     --radius: 15px;
     color-scheme: light;
   }
@@ -779,8 +782,262 @@
 
   .results-panel {
     position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border-color: var(--border);
+  }
+
+  .results-view-tabs {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 7px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+  }
+
+  .results-view-tab {
+    display: inline-flex;
+    min-width: 0;
+    height: 23px;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-stack);
+    font-size: calc(9.5px * var(--font-scale));
+    font-weight: 700;
+    white-space: nowrap;
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+  }
+
+  .results-view-tab:hover {
+    color: var(--text);
+  }
+
+  .results-view-tab[aria-selected="true"] {
+    border-color: var(--border);
+    background: var(--panel);
+    box-shadow: var(--shadow-soft);
+    color: var(--accent);
+  }
+
+  .results-view-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .results-view-tab .inline-cn {
+    font-weight: 500;
+  }
+
+  .results-body {
+    position: relative;
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .results-view-panel {
+    min-height: 0;
+  }
+
+  .results-view-panel[hidden] {
+    display: none;
+  }
+
+  .durability-view {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .durability-legend {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 11px;
+    color: var(--muted);
+    font-size: calc(8px * var(--font-scale));
+    line-height: 1.2;
+  }
+
+  .durability-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .durability-swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 2px;
+  }
+
+  .durability-swatch.is-hp {
+    background: var(--accent);
+  }
+
+  .durability-swatch.is-shield {
+    background: var(--gold);
+  }
+
+  .durability-chart {
+    display: block;
+    width: 100%;
+    height: 172px;
+    height: clamp(124px, min(13.5vw, 23vh), 172px);
+    flex: 1 1 auto;
+    min-height: 124px;
+    overflow: visible;
+  }
+
+  .durability-chart .chart-grid {
+    stroke: var(--border);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 2;
+  }
+
+  .durability-chart .chart-axis {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 0.8;
+  }
+
+  .durability-chart .chart-tick {
+    fill: var(--muted);
+    font-family: var(--font-stack);
+    font-size: calc(7px * var(--font-scale));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .durability-chart .chart-area-hp {
+    fill: var(--accent);
+    fill-opacity: 0.26;
+  }
+
+  .durability-chart .chart-line-hp {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .durability-chart .chart-area-shield {
+    fill: var(--gold);
+    fill-opacity: 0.22;
+  }
+
+  .durability-chart .chart-line-shield {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .durability-chart .chart-break-line {
+    stroke: var(--red);
+    stroke-width: 0.9;
+    stroke-dasharray: 3 2;
+  }
+
+  .durability-chart .chart-break-label {
+    fill: var(--red);
+    font-family: var(--font-stack);
+    font-size: calc(7px * var(--font-scale));
+    font-weight: 700;
+  }
+
+  .durability-summary {
+    flex: 0 0 auto;
+    height: calc(11px * var(--font-scale));
+    overflow: hidden;
+    color: var(--muted);
+    font-size: calc(8.5px * var(--font-scale));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chart-window-control {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 5px;
+    border-top: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: calc(9px * var(--font-scale));
+    line-height: 1.2;
+  }
+
+  .chart-window-label {
+    display: inline-flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .chart-window-label b {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chart-window-input-wrap {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chart-window-input {
+    width: 58px;
+    height: 26px;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: var(--font-stack);
+    font-size: calc(11px * var(--font-scale));
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+    transition: border-color 130ms ease, box-shadow 130ms ease, background 130ms ease;
+  }
+
+  .chart-window-input:focus {
+    border-color: var(--accent);
+    background: var(--panel);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .chart-window-input:disabled {
+    opacity: 0.55;
   }
 
   .result-list {
@@ -2284,6 +2541,14 @@
       grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     }
 
+    .stats-grid.is-chart-view {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats-grid.is-chart-view .stats-panel {
+      display: none;
+    }
+
     .dps-preview {
       flex-basis: 78px;
     }
@@ -2560,12 +2825,12 @@
             <small class="input-base" id="inputBaseFire" title="Base damage / 基础伤害">Base —</small>
           </label>
         </div>
-        <label class="stack-toggle" for="stackToggle" title="Special Stack: fire 3s, poison 5s; lightning does not stack / 特殊叠层：火 3 秒、毒 5 秒；闪电不叠加">
+        <label class="stack-toggle" for="stackToggle" title="Special Stack: independent fire layers (3s, 0–3× ramp) and poison layers (5s); lightning does not stack / 特殊叠层：火层独立 3 秒并按 0–3 倍成长，毒层 5 秒；闪电不叠加">
           <span class="stack-copy">
             <b>Special Stack</b>
-            <small>Fire/Poison · 3s / 5s <span class="inline-cn">闪电不叠</span></small>
+            <small>Fire 3s · Poison 5s <span class="inline-cn">火毒独立叠加</span></small>
           </span>
-          <input class="stack-check" id="stackToggle" type="checkbox" aria-label="Enable special stacking for fire and poison; lightning does not stack">
+          <input class="stack-check" id="stackToggle" type="checkbox" aria-label="Enable independent fire and poison layer stacking; lightning does not stack">
           <span class="stack-switch" aria-hidden="true"></span>
         </label>
         <div class="damage-actions" role="group" aria-label="Quick damage actions">
@@ -2618,6 +2883,16 @@
             <h2 id="resultsTitle">Results <small class="title-cn">计算结果</small></h2>
             <span class="heading-hint">OUTPUT</span>
           </div>
+          <div class="results-view-tabs" role="tablist" aria-label="Output view">
+            <button class="results-view-tab" id="resultsSummaryTab" type="button" role="tab" aria-selected="true" aria-controls="resultsSummaryPanel">
+              Results <small class="inline-cn">计算结果</small>
+            </button>
+            <button class="results-view-tab" id="resultsDurabilityTab" type="button" role="tab" aria-selected="false" aria-controls="resultsDurabilityPanel" tabindex="-1">
+              Durability <small class="inline-cn">耐久变化</small>
+            </button>
+          </div>
+          <div class="results-body">
+          <div class="results-view-panel" id="resultsSummaryPanel" role="tabpanel" aria-labelledby="resultsSummaryTab">
           <div class="result-list">
             <div class="result-row">
               <span class="result-label">Comboable <small class="inline-cn">连击能力</small></span>
@@ -2652,9 +2927,26 @@
               <span class="result-value" id="resMaxBodyDamage">—</span>
             </div>
           </div>
+          </div>
+          <div class="results-view-panel durability-view" id="resultsDurabilityPanel" role="tabpanel" aria-labelledby="resultsDurabilityTab" hidden>
+            <div class="durability-legend" aria-hidden="true">
+              <span class="durability-legend-item"><i class="durability-swatch is-hp"></i>Durability <small class="inline-cn">耐久</small></span>
+              <span class="durability-legend-item"><i class="durability-swatch is-shield"></i>Shield <small class="inline-cn">护盾</small></span>
+            </div>
+            <svg class="durability-chart" id="durabilityChart" viewBox="0 0 360 132" role="img" aria-label="Durability and shield over time"></svg>
+            <div class="durability-summary" id="durabilitySummary"></div>
+            <label class="chart-window-control" for="chartWindowInput">
+              <span class="chart-window-label"><b>Durability Window</b> <small class="inline-cn">耐久窗口</small></span>
+              <span class="chart-window-input-wrap">
+                <input class="chart-window-input" id="chartWindowInput" type="number" min="1" max="120" step="1" value="10" inputmode="numeric" aria-label="Durability window in seconds">
+                <small>s</small>
+              </span>
+            </label>
+          </div>
           <div class="output-mask" id="resultsMask">
             <strong>Select a DPS Petal <small class="title-cn">未选择 DPS 花瓣</small></strong>
             <span>Calculations require a selected DPS petal <small class="inline-cn">请选择一个 DPS 花瓣后计算</small></span>
+          </div>
           </div>
         </section>
       </div>
@@ -2765,27 +3057,17 @@
     </div>
     <div class="setting-block">
       <div class="setting-label">
-        <label for="fireRateNumber">Fire Rate <small class="inline-cn">火伤倍率（浮动）</small></label>
-        <span>1 – 2 / step 0.05</span>
-      </div>
-      <div class="setting-controls">
-        <input class="setting-slider" id="fireRateRange" type="range" min="1" max="2" step="0.05" value="1.5" aria-label="Fire Rate slider">
-        <input class="setting-number" id="fireRateNumber" type="number" min="1" max="2" step="0.05" value="1.5" inputmode="decimal" aria-label="Fire Rate value">
-      </div>
-    </div>
-    <div class="setting-block">
-      <div class="setting-label">
         <label for="fontScaleNumber">Font Size <small class="inline-cn">字号</small></label>
         <span>75 – 150% / step 5</span>
       </div>
       <div class="setting-controls">
-        <input class="setting-slider" id="fontScaleRange" type="range" min="75" max="150" step="5" value="100" aria-label="Font size slider">
-        <input class="setting-number" id="fontScaleNumber" type="number" min="75" max="150" step="5" value="100" inputmode="numeric" aria-label="Font size percentage">
+        <input class="setting-slider" id="fontScaleRange" type="range" min="75" max="150" step="5" value="120" aria-label="Font size slider">
+        <input class="setting-number" id="fontScaleNumber" type="number" min="75" max="150" step="5" value="120" inputmode="numeric" aria-label="Font size percentage">
       </div>
     </div>
     <p class="setting-tip">Changes apply immediately and are saved when this dialog closes. <span class="inline-cn">修改即时生效，关闭窗口时保存</span></p>
   </div>
-  <div class="modal-foot">TPS default 20 · Fire Rate default 1.5 · Font Size default 100%</div>
+  <div class="modal-foot">TPS default 20 · Font Size default 120%</div>
 </dialog>
 
 <script>
@@ -2822,8 +3104,18 @@
   /* Treat a near-zero HP/s balance as comboable (0.01 tolerance). */
   var COMBO_EPSILON = 0.01 + 1e-9;
   var MAX_BREAK_SECONDS = 120;
-  var STACK_FIRE_SECONDS = 3;
   var STACK_POISON_SECONDS = 5;
+  /* Fire ticks every 0.1s. Each 3s cycle walks T = 0.1..3.0s and then
+     restarts: tick damage = 0.1 * T * F. */
+  var FIRE_TICK_SECONDS = 0.1;
+  var FIRE_RAMP_SECONDS = 3;
+  var FIRE_CYCLE_TICKS = 30;
+  var FIRE_AVERAGE_RATE = 1.55;
+  /* A 3s layer deals 0.01*F*(1+2+...+30) = 4.65*F in total. */
+  var FIRE_LAYER_TOTAL_MULTIPLIER = 4.65;
+  var MIN_CHART_WINDOW = 1;
+  var MAX_CHART_WINDOW = 120;
+  var DEFAULT_CHART_WINDOW = 10;
   var MOB_RARITY_MULTIPLIER = {
     Super: 2187,
     Omega: 6561,
@@ -2854,7 +3146,7 @@
     mobs: [],
     mobsError: null,
     entries: new Map(),
-    settings: { tps: 20, fireRate: 1.5, fontScale: 100 },
+    settings: { tps: 20, fontScale: 120 },
     customPetal: { hp: 1000, armor: 0, fusion: 1 },
     inputs: { damage: 0, poison: 0, fire: 0, lightning: 0 },
     talent: 0,
@@ -2868,6 +3160,8 @@
     mobSpecialFilter: 'all',
     mobStack: false,
     activeTab: 'petals',
+    resultsView: 'summary',
+    chartWindow: DEFAULT_CHART_WINDOW,
     deckCollapsed: false,
     shareCodeFromUrl: null
   };
@@ -3075,19 +3369,10 @@
    * Settings and theme persistence
    * ------------------------------------------------------------------ */
 
-  function normalizeFireRate(value) {
-    var n = Number(value);
-    if (!Number.isFinite(n)) {
-      return 1.5;
-    }
-    n = clamp(n, 1, 2);
-    return Number((Math.round(n / 0.05) * 0.05).toFixed(2));
-  }
-
   function normalizeFontScale(value) {
     var n = Number(value);
     if (!Number.isFinite(n)) {
-      return 100;
+      return 120;
     }
     n = clamp(n, 75, 150);
     return Math.round(n / 5) * 5;
@@ -3096,10 +3381,15 @@
   function applyFontScale() {
     var scale = normalizeFontScale(state.settings.fontScale) / 100;
     document.documentElement.style.setProperty('--font-scale', String(scale));
+    if (ui.lastResult && state.resultsView === 'durability') {
+      window.requestAnimationFrame(function () {
+        renderDurabilityChart(ui.lastResult);
+      });
+    }
   }
 
   function loadSettings() {
-    var result = { tps: 20, fireRate: 1.5, fontScale: 100 };
+    var result = { tps: 20, fontScale: 120 };
     var raw = readStorage(STORAGE_SETTINGS);
     if (raw) {
       try {
@@ -3108,13 +3398,12 @@
         if (Number.isInteger(tps) && tps >= 10 && tps <= 25) {
           result.tps = tps;
         }
-        var fireRate = Number(parsed.fireRate);
-        if (Number.isFinite(fireRate) && fireRate >= 1 && fireRate <= 2) {
-          result.fireRate = normalizeFireRate(fireRate);
-        }
         var fontScale = Number(parsed.fontScale);
         if (Number.isFinite(fontScale) && fontScale >= 75 && fontScale <= 150) {
           result.fontScale = normalizeFontScale(fontScale);
+          if (Number(parsed.fontScaleVersion) !== 2 && result.fontScale === 100) {
+            result.fontScale = 120;
+          }
         }
       } catch (error) {
         /* Keep defaults for malformed storage. */
@@ -3126,8 +3415,8 @@
   function saveSettings() {
     writeStorage(STORAGE_SETTINGS, JSON.stringify({
       tps: state.settings.tps,
-      fireRate: state.settings.fireRate,
-      fontScale: state.settings.fontScale
+      fontScale: state.settings.fontScale,
+      fontScaleVersion: 2
     }));
   }
 
@@ -3993,88 +4282,205 @@
     return total;
   }
 
-  function findMaxTps(healTotal, shieldTotal, normalTick, poison, fire, fireRate, stack) {
-    for (var tps = 25; tps >= 10; tps -= 1) {
-      var dotPerSecond;
-      if (stack) {
-        /* Steady state: one new layer each tick, duration seconds = duration*TPS layers.
-           Layer damage is the panel per-tick value, so total per second scales by TPS. */
-        dotPerSecond =
-          (poison > 0 ? STACK_POISON_SECONDS * tps * poison : 0) +
-          (fire > 0 ? STACK_FIRE_SECONDS * tps * fire * fireRate : 0);
-      } else {
-        dotPerSecond = poison + fire * fireRate;
+  /* Fixed fire clock: tick m walks T=0.1..3.0s then starts again at 0.1s. */
+  function fireTickDamageAt(tickIndex, firePerSecond) {
+    var fire = Number(firePerSecond);
+    if (!(fire > 0) || tickIndex <= 0) {
+      return 0;
+    }
+    var localTick = ((tickIndex - 1) % FIRE_CYCLE_TICKS) + 1;
+    /* 0.01 x localTick x fire; the division keeps integer examples exact. */
+    return (localTick * fire) / 100;
+  }
+
+  function averageFireDps(firePerSecond, stackFire, tps) {
+    var fire = Math.max(0, Number(firePerSecond) || 0);
+    return stackFire
+      ? FIRE_LAYER_TOTAL_MULTIPLIER * fire * tps
+      : FIRE_AVERAGE_RATE * fire;
+  }
+
+  function averagePoisonDps(poisonPerSecond, stackPoison, tps) {
+    var poison = Math.max(0, Number(poisonPerSecond) || 0);
+    /* Each calc tick adds a layer that deals poisonPerSecond / tps per tick
+       for 5s, so stacked steady-state DPS scales with TPS. */
+    return stackPoison ? STACK_POISON_SECONDS * poison * tps : poison;
+  }
+
+  /* Special Stack adds one fresh fire layer per calc tick. Each layer keeps
+     its own 0.1s fire clock and deals k*F/100 on its k-th event, k=1..30,
+     then expires at age 3s. */
+  function advanceFireLayers(layers, tick, tps, firePerSecond) {
+    var fire = Math.max(0, Number(firePerSecond) || 0);
+    if (!(fire > 0)) {
+      return 0;
+    }
+    layers.push({ birthTick: tick, lastCount: 0 });
+    var damage = 0;
+    var lifetimeTicks = FIRE_RAMP_SECONDS * tps;
+    var survivors = [];
+    for (var i = 0; i < layers.length; i += 1) {
+      var layer = layers[i];
+      var ageTicks = tick - layer.birthTick;
+      var count = Math.min(
+        FIRE_CYCLE_TICKS,
+        Math.floor((ageTicks * 10) / tps + 1e-9)
+      );
+      for (var k = layer.lastCount + 1; k <= count; k += 1) {
+        damage += fireTickDamageAt(k, fire);
       }
-      if (healTotal + shieldTotal >= normalTick * tps + dotPerSecond) {
+      if (count > layer.lastCount) {
+        layer.lastCount = count;
+      }
+      if (ageTicks < lifetimeTicks) {
+        survivors.push(layer);
+      }
+    }
+    layers.length = 0;
+    for (var j = 0; j < survivors.length; j += 1) {
+      layers.push(survivors[j]);
+    }
+    return damage;
+  }
+
+  function peakStackedFireTick(firePerSecond, tps) {
+    var fire = Math.max(0, Number(firePerSecond) || 0);
+    if (!(fire > 0)) {
+      return 0;
+    }
+    var layers = [];
+    var warmTicks = FIRE_RAMP_SECONDS * tps * 2;
+    var steadyAfter = FIRE_RAMP_SECONDS * tps;
+    var peak = 0;
+    for (var tick = 1; tick <= warmTicks; tick += 1) {
+      var damage = advanceFireLayers(layers, tick, tps, fire);
+      if (tick > steadyAfter && damage > peak) {
+        peak = damage;
+      }
+    }
+    return peak;
+  }
+
+  function simulateTimeline(model, horizonSeconds, collectSeries) {
+    var tps = model.tps;
+    var maxHp = Math.max(0, Number(model.maxHp) || 0);
+    var hp = maxHp;
+    var shieldPool = 0;
+    var healTick = Math.max(0, Number(model.healTotal) || 0) / tps;
+    var shieldTick = Math.max(0, Number(model.shieldTotal) || 0) / tps;
+    var poisonPerSecond = Math.max(0, Number(model.poisonPerSecond) || 0);
+    var poisonTick = poisonPerSecond / tps;
+    var firePerSecond = Math.max(0, Number(model.firePerSecond) || 0);
+    var poisonExpiries = [];
+    var poisonDurationTicks = Math.round(STACK_POISON_SECONDS * tps);
+    var maxTicks = Math.max(1, Math.round(horizonSeconds * tps));
+    var series = collectSeries
+      ? [{ time: 0, hp: hp, shield: shieldPool, broken: false }]
+      : null;
+    var fireEventsSeen = 0;
+    var fireLayers = [];
+
+    for (var tick = 1; tick <= maxTicks; tick += 1) {
+      var time = tick / tps;
+      var fireDamage = 0;
+      if (model.stackFire) {
+        fireDamage = advanceFireLayers(fireLayers, tick, tps, firePerSecond);
+      } else {
+        var fireEventsNow = Math.floor(time / FIRE_TICK_SECONDS + 1e-9);
+        while (fireEventsSeen < fireEventsNow) {
+          fireEventsSeen += 1;
+          fireDamage += fireTickDamageAt(fireEventsSeen, firePerSecond);
+        }
+      }
+
+      /* Poison layers are independent of the fire clock. */
+      if (model.stackPoison && poisonTick > 0) {
+        poisonExpiries.push(tick + poisonDurationTicks);
+      }
+      while (poisonExpiries.length > 0 && poisonExpiries[0] <= tick) {
+        poisonExpiries.shift();
+      }
+      var poisonDamage = model.stackPoison
+        ? poisonExpiries.length * poisonTick
+        : poisonTick;
+
+      /* 1. Gain shield first. The pool persists and cannot exceed max HP. */
+      shieldPool = Math.min(maxHp, shieldPool + shieldTick);
+
+      /* 2. Take damage. Shield absorbs first, then HP. */
+      var incoming = Math.max(0, Number(model.normalTick) || 0) +
+        Math.max(0, Number(model.lightningTick) || 0) +
+        fireDamage + poisonDamage;
+      var broken = false;
+      if (incoming >= hp + shieldPool) {
+        broken = true;
+        hp = 0;
+        shieldPool = 0;
+      } else {
+        var absorbed = Math.min(shieldPool, incoming);
+        shieldPool -= absorbed;
+        hp -= incoming - absorbed;
+        if (hp <= 0) {
+          broken = true;
+          hp = 0;
+          shieldPool = 0;
+        } else {
+          /* 3. Heal after damage. Healing cannot overflow max HP. */
+          hp = Math.min(maxHp, hp + healTick);
+        }
+      }
+
+      if (collectSeries) {
+        series.push({
+          time: time,
+          hp: hp,
+          shield: shieldPool,
+          broken: broken
+        });
+      }
+      if (broken) {
+        return {
+          broken: true,
+          tick: tick,
+          hp: 0,
+          shield: 0,
+          series: series,
+          maxTicks: maxTicks
+        };
+      }
+    }
+
+    return {
+      broken: false,
+      tick: maxTicks,
+      hp: hp,
+      shield: shieldPool,
+      series: series,
+      maxTicks: maxTicks
+    };
+  }
+
+  function findMaxTps(baseModel) {
+    for (var tps = 25; tps >= 10; tps -= 1) {
+      var averageDamageDps =
+        (baseModel.normalTick + baseModel.lightningTick) * tps +
+        averageFireDps(baseModel.firePerSecond, baseModel.stackFire, tps) +
+        averagePoisonDps(baseModel.poisonPerSecond, baseModel.stackPoison, tps);
+      var averageNet = baseModel.healTotal + baseModel.shieldTotal - averageDamageDps;
+      if (averageNet < -COMBO_EPSILON) {
+        continue;
+      }
+      var candidate = Object.assign({}, baseModel, { tps: tps });
+      var simulated = simulateTimeline(candidate, MAX_BREAK_SECONDS, false);
+      if (!simulated.broken) {
         return tps;
       }
     }
     return null;
   }
 
-  function simulateBreak(maxHp, shieldTick, healTick, normalTick, poisonTick, fireTick, tps, stack) {
-    var hp = maxHp;
-    var shieldPool = 0;
-    var fireExpiries = [];
-    var poisonExpiries = [];
-    var fireDurationTicks = Math.round(STACK_FIRE_SECONDS * tps);
-    var poisonDurationTicks = Math.round(STACK_POISON_SECONDS * tps);
-    /* 120 second cap; at the default 20 TPS this is exactly 2400 ticks. */
-    var maxTicks = Math.max(1, Math.round(MAX_BREAK_SECONDS * tps));
-
-    for (var tick = 1; tick <= maxTicks; tick += 1) {
-      /* Layered DoT queue: each element stores its exclusive expiry tick.
-         New layers are appended first, expired layers (expiry <= tick) are
-         removed, then the remaining queue contributes to this tick's damage. */
-      if (stack && fireTick > 0) {
-        fireExpiries.push(tick + fireDurationTicks);
-      }
-      if (stack && poisonTick > 0) {
-        poisonExpiries.push(tick + poisonDurationTicks);
-      }
-      while (fireExpiries.length > 0 && fireExpiries[0] <= tick) {
-        fireExpiries.shift();
-      }
-      while (poisonExpiries.length > 0 && poisonExpiries[0] <= tick) {
-        poisonExpiries.shift();
-      }
-
-      var incoming = normalTick;
-      if (stack) {
-        incoming += fireExpiries.length * fireTick + poisonExpiries.length * poisonTick;
-      } else {
-        incoming += fireTick + poisonTick;
-      }
-
-      /* 1. Gain shield first. The shield pool persists across ticks. */
-      shieldPool = Math.min(maxHp, shieldPool + shieldTick);
-
-      /* 2. Take damage. Shield absorbs first, then HP. */
-      var shieldBefore = shieldPool;
-      var hpBefore = hp;
-
-      if (incoming >= hpBefore + shieldBefore) {
-        return { broken: true, tick: tick };
-      }
-
-      var absorbed = Math.min(shieldPool, incoming);
-      shieldPool -= absorbed;
-      hp -= incoming - absorbed;
-
-      if (hp <= 0) {
-        return { broken: true, tick: tick };
-      }
-
-      /* 3. Heal after damage. Healing cannot overflow max HP. */
-      hp = Math.min(maxHp, hp + healTick);
-    }
-
-    return { broken: false, tick: maxTicks, maxTicks: maxTicks };
-  }
-
   function computeAll() {
     var tps = state.settings.tps;
-    var fireRate = state.settings.fireRate;
     var dps = selectedEntry('dps');
     var cactusEntry = selectedEntry('increase_max_hp');
     var reduceEntry = selectedEntry('dmg_reduce');
@@ -4098,23 +4504,21 @@
     var normalTick = Math.max(0, state.inputs.damage * (1 - dr) - armor);
     /* Lightning is raw per-tick damage: neither armor nor damage reduction applies. */
     var lightningTick = Math.max(0, Number(state.inputs.lightning) || 0);
-    var bodyTick = normalTick + lightningTick;
-    var poisonTick = state.inputs.poison / tps;
-    var fireTick = state.inputs.fire * fireRate / tps;
+    var poisonPerSecond = Math.max(0, Number(state.inputs.poison) || 0);
+    var firePerSecond = Math.max(0, Number(state.inputs.fire) || 0);
     var stackEnabled = Boolean(state.mobStack);
-    /* Steady-state layered DoT: one layer per tick, independent expiry.
-       Fire lasts 3s, poison 5s, so at TPS T there are 3*T / 5*T active layers. */
-    var stackFireLayers = stackEnabled && state.inputs.fire > 0 ? STACK_FIRE_SECONDS * tps : 0;
-    var stackPoisonLayers = stackEnabled && state.inputs.poison > 0 ? STACK_POISON_SECONDS * tps : 0;
-    var totalFireTick = stackEnabled ? stackFireLayers * fireTick : fireTick;
-    var totalPoisonTick = stackEnabled ? stackPoisonLayers * poisonTick : poisonTick;
-    var totalDotTick = totalFireTick + totalPoisonTick;
-    var firstTickDot = fireTick + poisonTick;
-    var totalDamageTick = bodyTick + totalDotTick;
-    var damagePerSecond = totalDamageTick * tps;
     var healTick = healTotal / tps;
     var shieldTick = shieldTotal / tps;
-    var stackActive = stackEnabled && (stackFireLayers > 0 || stackPoisonLayers > 0);
+    var poisonTick = poisonPerSecond / tps;
+    var fireAverageDps = averageFireDps(firePerSecond, stackEnabled, tps);
+    var poisonAverageDps = averagePoisonDps(poisonPerSecond, stackEnabled, tps);
+    /* Rates use the steady average: 1.55xF for one clock, or TPS x 4.65xF
+       while Special Stack adds a fresh 3s fire layer every calculation tick. */
+    var damagePerSecond =
+      (normalTick + lightningTick) * tps + fireAverageDps + poisonAverageDps;
+    var averageDamageTick = damagePerSecond / tps;
+    var fireTick = fireAverageDps / tps;
+    var totalDamageTick = averageDamageTick;
 
     var theoreticalHpPerSecond = healTotal + shieldTotal - damagePerSecond;
     var hpPerSecond = (
@@ -4122,52 +4526,69 @@
       theoreticalHpPerSecond >= -COMBO_EPSILON
     ) ? 0 : theoreticalHpPerSecond;
 
-    /* Healing happens after damage, so a lethal first hit cannot be comboed.
-       The first tick contains one layer of each active DoT, not the steady-state count. */
-    var firstTickShield = Math.min(hp, shieldTick);
-    var firstTickLethal = Boolean(dps) && bodyTick + firstTickDot >= hp + firstTickShield;
-
-    var comboable = theoreticalHpPerSecond >= -COMBO_EPSILON && !firstTickLethal;
-    var maxTps = findMaxTps(healTotal, shieldTotal, bodyTick, state.inputs.poison, state.inputs.fire, fireRate, stackEnabled);
-
     var denominator = healTick + shieldTick;
     var pressure;
     if (denominator === 0) {
-      pressure = totalDamageTick === 0 ? 0 : Infinity;
+      pressure = averageDamageTick === 0 ? 0 : Infinity;
     } else {
-      pressure = totalDamageTick / denominator * 100;
+      pressure = averageDamageTick / denominator * 100;
     }
 
+    var timelineModel = {
+      maxHp: hp,
+      healTotal: healTotal,
+      shieldTotal: shieldTotal,
+      normalTick: normalTick,
+      lightningTick: lightningTick,
+      poisonPerSecond: poisonPerSecond,
+      firePerSecond: firePerSecond,
+      stackPoison: stackEnabled,
+      stackFire: stackEnabled,
+      tps: tps
+    };
+
+    var simulatedBreak = dps
+      ? simulateTimeline(timelineModel, MAX_BREAK_SECONDS, false)
+      : null;
+    var comboable = Boolean(dps) &&
+      theoreticalHpPerSecond >= -COMBO_EPSILON &&
+      Boolean(simulatedBreak) && !simulatedBreak.broken;
+    var breakResult = dps && simulatedBreak
+      ? {
+          broken: simulatedBreak.broken,
+          tick: simulatedBreak.tick,
+          maxTicks: simulatedBreak.maxTicks
+        }
+      : null;
+    var maxTps = findMaxTps(timelineModel);
+
+    /* Caps are conservative: single-tick limits use the largest fire load a
+       calculation tick can receive, while sustained recovery uses the mean. */
+    var peakFireTick = stackEnabled
+      ? peakStackedFireTick(firePerSecond, tps)
+      : firePerSecond * FIRE_RAMP_SECONDS / 10;
+    var peakPoisonTick = stackEnabled
+      ? STACK_POISON_SECONDS * poisonPerSecond
+      : poisonTick;
     var maxDamage = Math.max(
       0,
-      (hp + shieldTick + armor - lightningTick - (stackEnabled ? totalDotTick : 0)) / (1 - dr)
+      (hp + shieldTick + armor - lightningTick - peakFireTick - peakPoisonTick) / (1 - dr)
     );
 
     /* Max normal body damage that still allows combo:
-       1) recovery surplus after lightning and the steady-state fire/poison load;
-       2) first-tick survivability against lightning plus the maximum layered DoT tick. */
+       1) recovery surplus after lightning and average fire/poison load;
+       2) survivability against the worst fire tick and maximum poison layer load. */
+    var averageDotDps = fireAverageDps + poisonAverageDps + lightningTick * tps;
     var sustainNormalLimit = (
-      healTotal + shieldTotal + COMBO_EPSILON - (lightningTick + totalDotTick) * tps
+      healTotal + shieldTotal + COMBO_EPSILON - averageDotDps
     ) / tps;
-    var durabilityNormalLimit = hp + firstTickShield - lightningTick - totalDotTick;
+    var firstTickShield = Math.min(hp, shieldTick);
+    var durabilityNormalLimit =
+      hp + firstTickShield - lightningTick - peakFireTick - peakPoisonTick;
     var normalBodyLimit = Math.min(sustainNormalLimit, durabilityNormalLimit);
     var maxBodyDamage = 0;
     if (normalBodyLimit >= 0 && 1 - dr > 0) {
       maxBodyDamage = Math.max(0, (normalBodyLimit + armor) / (1 - dr));
-    }
-
-    var breakResult = null;
-    if (dps && stackActive) {
-      /* Stack damage ramps up over time, so always simulate it to catch a
-         later burst even when the steady-state HP/s is positive. */
-      breakResult = simulateBreak(hp, shieldTick, healTick, bodyTick, poisonTick, fireTick, tps, true);
-      if (breakResult.broken) {
-        comboable = false;
-      }
-    } else if (dps && firstTickLethal) {
-      breakResult = { broken: true, tick: 1 };
-    } else if (dps && !comboable) {
-      breakResult = simulateBreak(hp, shieldTick, healTick, bodyTick, poisonTick, fireTick, tps, false);
     }
 
     return {
@@ -4187,9 +4608,12 @@
       drPercent: drPercent,
       normalTick: normalTick,
       lightningTick: lightningTick,
-      bodyTick: bodyTick,
       poisonTick: poisonTick,
       fireTick: fireTick,
+      peakFireTick: peakFireTick,
+      peakPoisonTick: peakPoisonTick,
+      fireAverageDps: fireAverageDps,
+      poisonAverageDps: poisonAverageDps,
       totalDamageTick: totalDamageTick,
       damagePerSecond: damagePerSecond,
       healTick: healTick,
@@ -4200,7 +4624,8 @@
       pressure: pressure,
       maxDamage: maxDamage,
       maxBodyDamage: maxBodyDamage,
-      breakResult: breakResult
+      breakResult: breakResult,
+      timelineModel: timelineModel
     };
   }
 
@@ -4326,6 +4751,297 @@
     }
   }
 
+  function normalizeChartWindow(value) {
+    if (value === null || value === undefined || String(value).trim() === '') {
+      return DEFAULT_CHART_WINDOW;
+    }
+    var n = Number(value);
+    if (!Number.isFinite(n)) {
+      return DEFAULT_CHART_WINDOW;
+    }
+    return clamp(Math.round(n), MIN_CHART_WINDOW, MAX_CHART_WINDOW);
+  }
+
+  function formatChartNumber(value) {
+    var n = Number(value);
+    if (!Number.isFinite(n)) {
+      return '\u221e';
+    }
+    var absolute = Math.abs(n);
+    if (absolute >= 1000000) {
+      return String(Number((n / 1000000).toFixed(1))) + 'M';
+    }
+    if (absolute >= 1000) {
+      return String(Number((n / 1000).toFixed(1))) + 'k';
+    }
+    return formatNumber(n);
+  }
+
+  function formatChartTime(seconds) {
+    var n = Number(seconds);
+    if (!Number.isFinite(n)) {
+      return '0s';
+    }
+    if (Math.abs(n - Math.round(n)) < 1e-7) {
+      return Math.round(n) + 's';
+    }
+    return String(Number(n.toFixed(2))) + 's';
+  }
+
+  function makeSvgNode(tag, attributes, text) {
+    var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attributes) {
+      Object.keys(attributes).forEach(function (name) {
+        node.setAttribute(name, attributes[name]);
+      });
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function setResultsView(view) {
+    var next = view === 'durability' ? 'durability' : 'summary';
+    state.resultsView = next;
+    if (ui.resultsPanel) {
+      ui.resultsPanel.classList.toggle('is-chart-view', next === 'durability');
+    }
+    if (ui.statsGrid) {
+      ui.statsGrid.classList.toggle('is-chart-view', next === 'durability');
+    }
+    if (ui.resultsSummaryPanel) {
+      ui.resultsSummaryPanel.hidden = next !== 'summary';
+    }
+    if (ui.resultsDurabilityPanel) {
+      ui.resultsDurabilityPanel.hidden = next !== 'durability';
+    }
+    [ui.resultsSummaryTab, ui.resultsDurabilityTab].forEach(function (button) {
+      if (!button) {
+        return;
+      }
+      var selected = button === (next === 'summary'
+        ? ui.resultsSummaryTab
+        : ui.resultsDurabilityTab);
+      button.setAttribute('aria-selected', selected ? 'true' : 'false');
+      button.tabIndex = selected ? 0 : -1;
+    });
+    syncChartControls(ui.lastResult || null);
+    if (next === 'durability') {
+      renderDurabilityChart(ui.lastResult || null);
+    }
+  }
+
+  function syncChartControls(result) {
+    if (!ui.chartWindowInput) {
+      return;
+    }
+    ui.chartWindowInput.value = String(state.chartWindow);
+    ui.chartWindowInput.disabled = !result || !result.hasDps;
+  }
+
+  function renderDurabilityChart(result) {
+    if (!ui.durabilityChart) {
+      return;
+    }
+    var svg = ui.durabilityChart;
+    while (svg.firstChild) {
+      svg.removeChild(svg.firstChild);
+    }
+    if (!result || !result.hasDps) {
+      if (ui.durabilitySummary) {
+        ui.durabilitySummary.textContent = '';
+      }
+      svg.setAttribute('aria-label', 'Durability chart requires a selected DPS petal');
+      return;
+    }
+
+    var width = Math.round(svg.getBoundingClientRect().width);
+    var height = Math.round(svg.getBoundingClientRect().height);
+    if (width < 160 || height < 80) {
+      return;
+    }
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+
+    var windowSeconds = normalizeChartWindow(state.chartWindow);
+    var simulated = simulateTimeline(result.timelineModel, windowSeconds, true);
+    var series = simulated.series.slice();
+    var tps = result.timelineModel.tps;
+    if (simulated.broken) {
+      while (series.length <= simulated.maxTicks) {
+        var fillTick = series.length;
+        series.push({
+          time: fillTick / tps,
+          hp: 0,
+          shield: 0,
+          broken: true
+        });
+      }
+    }
+
+    var left = 38;
+    var right = 10;
+    var top = 10;
+    var bottom = 22;
+    var plotRight = width - right;
+    var plotBottom = height - bottom;
+    var plotWidth = plotRight - left;
+    var plotHeight = plotBottom - top;
+    var maxHp = Math.max(0, result.timelineModel.maxHp);
+    var yMax = Math.max(1e-9, 2 * maxHp);
+    var xFor = function (time) {
+      return left + clamp(time / windowSeconds, 0, 1) * plotWidth;
+    };
+    var yFor = function (value) {
+      return plotBottom - clamp(value / yMax, 0, 1) * plotHeight;
+    };
+    var pointText = function (x, y) {
+      return x.toFixed(2) + ',' + y.toFixed(2);
+    };
+
+    var gridGroup = makeSvgNode('g');
+    [maxHp, yMax].forEach(function (value) {
+      gridGroup.appendChild(makeSvgNode('line', {
+        x1: left,
+        y1: yFor(value),
+        x2: plotRight,
+        y2: yFor(value),
+        'class': 'chart-grid'
+      }));
+    });
+    [0.25, 0.5, 0.75].forEach(function (fraction) {
+      var x = left + plotWidth * fraction;
+      gridGroup.appendChild(makeSvgNode('line', {
+        x1: x,
+        y1: top,
+        x2: x,
+        y2: plotBottom,
+        'class': 'chart-grid'
+      }));
+    });
+    svg.appendChild(gridGroup);
+
+    svg.appendChild(makeSvgNode('path', {
+      d: 'M ' + left + ' ' + top + ' L ' + left + ' ' + plotBottom +
+        ' L ' + plotRight + ' ' + plotBottom,
+      'class': 'chart-axis'
+    }));
+
+    [
+      { value: 0, label: '0' },
+      { value: maxHp, label: formatChartNumber(maxHp) },
+      { value: yMax, label: formatChartNumber(yMax) }
+    ].forEach(function (tick) {
+      svg.appendChild(makeSvgNode('text', {
+        x: left - 4,
+        y: yFor(tick.value) + 2.4,
+        'text-anchor': 'end',
+        'class': 'chart-tick'
+      }, tick.label));
+    });
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (fraction) {
+      var x = left + plotWidth * fraction;
+      var anchor = fraction === 0 ? 'start' : (fraction === 1 ? 'end' : 'middle');
+      svg.appendChild(makeSvgNode('text', {
+        x: x,
+        y: plotBottom + 12,
+        'text-anchor': anchor,
+        'class': 'chart-tick'
+      }, formatChartTime(windowSeconds * fraction)));
+    });
+
+    var hpPoints = series.map(function (point) {
+      return [
+        xFor(point.time),
+        yFor(point.hp)
+      ];
+    });
+    var topPoints = series.map(function (point) {
+      return [
+        xFor(point.time),
+        yFor(point.hp + point.shield)
+      ];
+    });
+    var hpLinePath = 'M ' + hpPoints.map(function (point) {
+      return point[0].toFixed(2) + ' ' + point[1].toFixed(2);
+    }).join(' L ');
+    var hpAreaPath = hpLinePath +
+      ' L ' + plotRight.toFixed(2) + ' ' + plotBottom.toFixed(2) +
+      ' L ' + left.toFixed(2) + ' ' + plotBottom.toFixed(2) + ' Z';
+    svg.appendChild(makeSvgNode('path', {
+      d: hpAreaPath,
+      'class': 'chart-area-hp'
+    }));
+
+    var hasShield = series.some(function (point) {
+      return point.shield > 1e-9;
+    });
+    if (hasShield) {
+      var topLine = topPoints.map(function (point) {
+        return point[0].toFixed(2) + ' ' + point[1].toFixed(2);
+      }).join(' L ');
+      var supportLine = hpPoints.slice().reverse().map(function (point) {
+        return point[0].toFixed(2) + ' ' + point[1].toFixed(2);
+      }).join(' L ');
+      svg.appendChild(makeSvgNode('path', {
+        d: 'M ' + topLine + ' L ' + supportLine + ' Z',
+        'class': 'chart-area-shield'
+      }));
+    }
+
+    svg.appendChild(makeSvgNode('path', {
+      d: hpLinePath,
+      'class': 'chart-line-hp'
+    }));
+    if (hasShield) {
+      svg.appendChild(makeSvgNode('path', {
+        d: 'M ' + topPoints.map(function (point) {
+          return point[0].toFixed(2) + ' ' + point[1].toFixed(2);
+        }).join(' L '),
+        'class': 'chart-line-shield'
+      }));
+    }
+
+    if (simulated.broken) {
+      var breakTime = simulated.tick / tps;
+      var breakX = xFor(breakTime);
+      svg.appendChild(makeSvgNode('line', {
+        x1: breakX,
+        y1: top,
+        x2: breakX,
+        y2: plotBottom,
+        'class': 'chart-break-line'
+      }));
+      var labelOnLeft = breakX > plotRight - 48;
+      svg.appendChild(makeSvgNode('text', {
+        x: breakX + (labelOnLeft ? -3 : 3),
+        y: top + 8,
+        'text-anchor': labelOnLeft ? 'end' : 'start',
+        'class': 'chart-break-label'
+      }, 'break ' + formatChartTime(breakTime)));
+    }
+
+    var finalPoint = series[series.length - 1];
+    var summaryText;
+    if (simulated.broken) {
+      summaryText = 'Break at ' + formatChartTime(simulated.tick / tps) +
+        ' \u00b7 HP 0 \u00b7 Shield 0';
+    } else {
+      summaryText = 'At ' + formatChartTime(windowSeconds) +
+        ': HP ' + formatNumber(finalPoint.hp) +
+        ' \u00b7 Shield ' + formatNumber(finalPoint.shield);
+    }
+    if (ui.durabilitySummary) {
+      ui.durabilitySummary.textContent = summaryText;
+    }
+    svg.setAttribute(
+      'aria-label',
+      'Stacked durability and shield chart over ' + windowSeconds +
+        ' seconds. Y axis runs from 0 to 2x max HP (' + formatNumber(yMax) +
+        '). ' + summaryText
+    );
+  }
+
   function render() {
     if (ui.stackToggle) {
       ui.stackToggle.checked = state.mobStack;
@@ -4405,6 +5121,8 @@
       ui.resultsMask.hidden = true;
     }
 
+    ui.lastResult = result;
+    setResultsView(state.resultsView);
     renderPreview(result);
     renderTalent();
     updateChoiceVisuals();
@@ -4789,6 +5507,9 @@
     setResult(ui.resPressure, '\u2014', 'muted');
     setResult(ui.resMaxDamage, '\u2014', 'muted');
     setResult(ui.resMaxBodyDamage, '\u2014', 'muted');
+    ui.lastResult = null;
+    renderDurabilityChart(null);
+    syncChartControls(null);
 
     var maskTitle = ui.resultsMask.querySelector('strong');
     var maskHint = ui.resultsMask.querySelector('span');
@@ -5252,6 +5973,40 @@
     ui.stackToggle.addEventListener('change', function () {
       setMobStack(ui.stackToggle.checked);
     });
+    ui.resultsSummaryTab.addEventListener('click', function () {
+      setResultsView('summary');
+    });
+    ui.resultsDurabilityTab.addEventListener('click', function () {
+      setResultsView('durability');
+    });
+    ui.resultsSummaryTab.parentElement.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' &&
+          event.key !== 'Home' && event.key !== 'End') {
+        return;
+      }
+      event.preventDefault();
+      var next = state.resultsView === 'summary' ? 'durability' : 'summary';
+      if (event.key === 'Home') {
+        next = 'summary';
+      } else if (event.key === 'End') {
+        next = 'durability';
+      }
+      setResultsView(next);
+      (next === 'summary' ? ui.resultsSummaryTab : ui.resultsDurabilityTab).focus();
+    });
+    ui.chartWindowInput.addEventListener('input', function () {
+      var raw = ui.chartWindowInput.value.trim();
+      var value = Number(raw);
+      if (raw !== '' && Number.isInteger(value) &&
+          value >= MIN_CHART_WINDOW && value <= MAX_CHART_WINDOW) {
+        state.chartWindow = value;
+        render();
+      }
+    });
+    ui.chartWindowInput.addEventListener('change', function () {
+      state.chartWindow = normalizeChartWindow(ui.chartWindowInput.value);
+      render();
+    });
     ui.petalsTab.addEventListener('click', function () {
       setActiveTab('petals');
     });
@@ -5358,28 +6113,6 @@
       finalizeSettings();
     });
 
-    ui.fireRateRange.addEventListener('input', function () {
-      var value = normalizeFireRate(ui.fireRateRange.value);
-      state.settings.fireRate = value;
-      ui.fireRateNumber.value = String(value);
-      saveSettings();
-      render();
-    });
-
-    ui.fireRateNumber.addEventListener('input', function () {
-      var value = Number(ui.fireRateNumber.value);
-      if (Number.isFinite(value) && value >= 1 && value <= 2) {
-        state.settings.fireRate = normalizeFireRate(value);
-        ui.fireRateRange.value = String(state.settings.fireRate);
-        saveSettings();
-        render();
-      }
-    });
-
-    ui.fireRateNumber.addEventListener('change', function () {
-      finalizeSettings();
-    });
-
     ui.fontScaleRange.addEventListener('input', function () {
       var value = normalizeFontScale(ui.fontScaleRange.value);
       state.settings.fontScale = value;
@@ -5401,6 +6134,12 @@
     ui.fontScaleNumber.addEventListener('change', function () {
       finalizeSettings();
     });
+
+    window.addEventListener('resize', function () {
+      if (state.resultsView === 'durability' && ui.lastResult) {
+        renderDurabilityChart(ui.lastResult);
+      }
+    });
   }
 
   function finalizeSettings() {
@@ -5408,20 +6147,13 @@
     if (!Number.isInteger(tps) || tps < 10 || tps > 25) {
       tps = 20;
     }
-    var fireRate = Number(ui.fireRateNumber.value);
-    if (!Number.isFinite(fireRate) || fireRate < 1 || fireRate > 2) {
-      fireRate = 1.5;
-    } else {
-      fireRate = normalizeFireRate(fireRate);
-    }
     var fontScale = Number(ui.fontScaleNumber.value);
     if (!Number.isFinite(fontScale) || fontScale < 75 || fontScale > 150) {
-      fontScale = 100;
+      fontScale = 120;
     } else {
       fontScale = normalizeFontScale(fontScale);
     }
     state.settings.tps = tps;
-    state.settings.fireRate = fireRate;
     state.settings.fontScale = fontScale;
     syncSettingsUI(true);
     applyFontScale();
@@ -5435,11 +6167,9 @@
     }
     if (forceValues !== false) {
       ui.tpsNumber.value = String(state.settings.tps);
-      ui.fireRateNumber.value = String(state.settings.fireRate);
       ui.fontScaleNumber.value = String(state.settings.fontScale);
     }
     ui.tpsRange.value = String(state.settings.tps);
-    ui.fireRateRange.value = String(state.settings.fireRate);
     ui.fontScaleRange.value = String(state.settings.fontScale);
   }
 
@@ -5476,8 +6206,6 @@
     ui.mobGrid = byId('mobGrid');
     ui.tpsRange = byId('tpsRange');
     ui.tpsNumber = byId('tpsNumber');
-    ui.fireRateRange = byId('fireRateRange');
-    ui.fireRateNumber = byId('fireRateNumber');
     ui.fontScaleRange = byId('fontScaleRange');
     ui.fontScaleNumber = byId('fontScaleNumber');
     ui.contentGrid = byId('contentGrid');
@@ -5495,7 +6223,16 @@
     ui.statShield = byId('statShield');
     ui.statDr = byId('statDr');
     ui.hpFormula = byId('hpFormula');
+    ui.resultsPanel = byId('resultsPanel');
+    ui.statsGrid = document.querySelector('.stats-grid');
+    ui.resultsSummaryTab = byId('resultsSummaryTab');
+    ui.resultsDurabilityTab = byId('resultsDurabilityTab');
+    ui.resultsSummaryPanel = byId('resultsSummaryPanel');
+    ui.resultsDurabilityPanel = byId('resultsDurabilityPanel');
     ui.resultsMask = byId('resultsMask');
+    ui.durabilityChart = byId('durabilityChart');
+    ui.durabilitySummary = byId('durabilitySummary');
+    ui.chartWindowInput = byId('chartWindowInput');
     ui.resCombo = byId('resCombo');
     ui.resMaxTps = byId('resMaxTps');
     ui.resDps = byId('resDps');
@@ -5507,6 +6244,7 @@
     ui.previewFrame = byId('previewFrame');
     ui.previewImage = byId('previewImage');
     ui.previewRequestedSource = '';
+    ui.lastResult = null;
     ui.talentCoef = null;
     ui.talentMeter = null;
   }
@@ -5522,6 +6260,8 @@
     applyDeckCollapsed(state.deckCollapsed, false);
     syncSettingsUI(true);
     setActiveTab('petals');
+    setResultsView(state.resultsView);
+    syncChartControls(null);
     bindStaticEvents();
 
     if (ui.previewImage) {

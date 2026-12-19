@@ -1,5 +1,21 @@
 {
     "dps": {
+        "orb": {
+            "omega": {
+                "hp": 590490,
+                "armor": 196830
+            },
+            "super": {
+                "hp": 65610,
+                "armor": 21870,
+                "fusion": 3
+            },
+            "ultra": {
+                "hp": 21870,
+                "armor": 7290,
+                "fusion": 3
+            }
+        },
         "wing": {
             "omega": {
                 "hp": 196830,
